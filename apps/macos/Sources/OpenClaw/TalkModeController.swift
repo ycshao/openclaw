@@ -1,14 +1,11 @@
-import Observation
-
 @MainActor
-@Observable
-final class TalkModeController {
+final class TalkModeController: ObservableObject {
     static let shared = TalkModeController()
 
     private let logger = Logger(subsystem: "ai.openclaw", category: "talk.controller")
 
-    private(set) var phase: TalkModePhase = .idle
-    private(set) var isPaused: Bool = false
+    @Published private(set) var phase: TalkModePhase = .idle
+    @Published private(set) var isPaused: Bool = false
 
     func setEnabled(_ enabled: Bool) async {
         self.logger.info("talk enabled=\(enabled)")

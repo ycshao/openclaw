@@ -1,9 +1,7 @@
 import Foundation
-import Observation
 
 @MainActor
-@Observable
-final class GatewayProcessManager {
+final class GatewayProcessManager: ObservableObject {
     static let shared = GatewayProcessManager()
 
     enum Status: Equatable {
@@ -30,14 +28,14 @@ final class GatewayProcessManager {
         }
     }
 
-    private(set) var status: Status = .stopped {
+    @Published private(set) var status: Status = .stopped {
         didSet { CanvasManager.shared.refreshDebugStatus() }
     }
 
-    private(set) var log: String = ""
-    private(set) var environmentStatus: GatewayEnvironmentStatus = .checking
-    private(set) var existingGatewayDetails: String?
-    private(set) var lastFailureReason: String?
+    @Published private(set) var log: String = ""
+    @Published private(set) var environmentStatus: GatewayEnvironmentStatus = .checking
+    @Published private(set) var existingGatewayDetails: String?
+    @Published private(set) var lastFailureReason: String?
     private var desiredActive = false
     private var environmentRefreshTask: Task<Void, Never>?
     private var lastEnvironmentRefresh: Date?

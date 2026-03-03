@@ -1,12 +1,10 @@
 import Foundation
-import Observation
 import OpenClawKit
 import OpenClawProtocol
 import SwiftUI
 
 @MainActor
-@Observable
-final class WorkActivityStore {
+final class WorkActivityStore: ObservableObject {
     static let shared = WorkActivityStore()
 
     struct Activity: Equatable {
@@ -18,10 +16,10 @@ final class WorkActivityStore {
         var lastUpdate: Date
     }
 
-    private(set) var current: Activity?
-    private(set) var iconState: IconState = .idle
-    private(set) var lastToolLabel: String?
-    private(set) var lastToolUpdatedAt: Date?
+    @Published private(set) var current: Activity?
+    @Published private(set) var iconState: IconState = .idle
+    @Published private(set) var lastToolLabel: String?
+    @Published private(set) var lastToolUpdatedAt: Date?
 
     private var jobs: [String: Activity] = [:]
     private var tools: [String: Activity] = [:]

@@ -1,6 +1,5 @@
 import AppKit
 import Foundation
-import Observation
 import OpenClawDiscovery
 import OpenClawIPC
 import OpenClawKit
@@ -18,8 +17,7 @@ enum NodePairingReconcilePolicy {
 }
 
 @MainActor
-@Observable
-final class NodePairingApprovalPrompter {
+final class NodePairingApprovalPrompter: ObservableObject {
     static let shared = NodePairingApprovalPrompter()
 
     private let logger = Logger(subsystem: "ai.openclaw", category: "node-pairing")
@@ -30,8 +28,8 @@ final class NodePairingApprovalPrompter {
     private var isStopping = false
     private var isPresenting = false
     private var queue: [PendingRequest] = []
-    var pendingCount: Int = 0
-    var pendingRepairCount: Int = 0
+    @Published var pendingCount: Int = 0
+    @Published var pendingRepairCount: Int = 0
     private let alertState = PairingAlertState()
     private var remoteResolutionsByRequestId: [String: PairingResolution] = [:]
     private var autoApproveAttempts: Set<String> = []

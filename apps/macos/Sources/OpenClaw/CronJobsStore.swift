@@ -1,26 +1,24 @@
 import Foundation
-import Observation
 import OpenClawKit
 import OpenClawProtocol
 import OSLog
 
 @MainActor
-@Observable
-final class CronJobsStore {
+final class CronJobsStore: ObservableObject {
     static let shared = CronJobsStore()
 
-    var jobs: [CronJob] = []
-    var selectedJobId: String?
-    var runEntries: [CronRunLogEntry] = []
+    @Published var jobs: [CronJob] = []
+    @Published var selectedJobId: String?
+    @Published var runEntries: [CronRunLogEntry] = []
 
-    var schedulerEnabled: Bool?
-    var schedulerStorePath: String?
-    var schedulerNextWakeAtMs: Int?
+    @Published var schedulerEnabled: Bool?
+    @Published var schedulerStorePath: String?
+    @Published var schedulerNextWakeAtMs: Int?
 
-    var isLoadingJobs = false
-    var isLoadingRuns = false
-    var lastError: String?
-    var statusMessage: String?
+    @Published var isLoadingJobs = false
+    @Published var isLoadingRuns = false
+    @Published var lastError: String?
+    @Published var statusMessage: String?
 
     private let logger = Logger(subsystem: "ai.openclaw", category: "cron.ui")
     private var refreshTask: Task<Void, Never>?

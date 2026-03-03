@@ -1,13 +1,11 @@
 import Foundation
-import Observation
 import SwiftUI
 
 @MainActor
-@Observable
-final class HeartbeatStore {
+final class HeartbeatStore: ObservableObject {
     static let shared = HeartbeatStore()
 
-    private(set) var lastEvent: ControlHeartbeatEvent?
+    @Published private(set) var lastEvent: ControlHeartbeatEvent?
 
     private var observer: NSObjectProtocol?
 

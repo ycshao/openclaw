@@ -1,4 +1,3 @@
-import Observation
 import OpenClawProtocol
 import SwiftUI
 
@@ -6,7 +5,7 @@ struct CronJobEditor: View {
     let job: CronJob?
     @Binding var isSaving: Bool
     @Binding var error: String?
-    @Bindable var channelsStore: ChannelsStore
+    @ObservedObject var channelsStore: ChannelsStore
     let onCancel: () -> Void
     let onSave: ([String: AnyCodable]) -> Void
 
@@ -284,12 +283,12 @@ struct CronJobEditor: View {
         .padding(24)
         .frame(minWidth: 720, minHeight: 640)
         .onAppear { self.hydrateFromJob() }
-        .onChange(of: self.payloadKind) { _, newValue in
+        .onChange(of: self.payloadKind) { newValue in
             if newValue == .agentTurn, self.sessionTarget == .main {
                 self.sessionTarget = .isolated
             }
         }
-        .onChange(of: self.sessionTarget) { _, newValue in
+        .onChange(of: self.sessionTarget) { newValue in
             if newValue == .isolated {
                 self.payloadKind = .agentTurn
             } else if newValue == .main, self.payloadKind == .agentTurn {

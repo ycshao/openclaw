@@ -1,6 +1,6 @@
 import AppKit
+import Combine
 import Foundation
-import Observation
 import SwiftUI
 
 @MainActor
@@ -21,6 +21,7 @@ final class MenuSessionsInjector: NSObject, NSMenuDelegate {
     private var lastKnownMenuWidth: CGFloat?
     private var menuOpenWidth: CGFloat?
     private var isObservingControlChannel = false
+    private var controlChannelObserver: AnyCancellable?
 
     private var cachedSnapshot: SessionStoreSnapshot?
     private var cachedErrorText: String?
@@ -103,19 +104,12 @@ final class MenuSessionsInjector: NSObject, NSMenuDelegate {
     private func startControlChannelObservation() {
         guard !self.isObservingControlChannel else { return }
         self.isObservingControlChannel = true
-        self.observeControlChannelState()
-    }
-
-    private func observeControlChannelState() {
-        withObservationTracking {
-            _ = ControlChannel.shared.state
-        } onChange: { [weak self] in
-            Task { @MainActor [weak self] in
-                guard let self else { return }
-                self.handleControlChannelStateChange()
-                self.observeControlChannelState()
+        // Use Combine to observe ControlChannel state changes (compatible with macOS 12+).
+        controlChannelObserver = ControlChannel.shared.objectWillChange
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] in
+                self?.handleControlChannelStateChange()
             }
-        }
     }
 
     private func handleControlChannelStateChange() {

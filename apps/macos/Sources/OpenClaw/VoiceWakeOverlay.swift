@@ -1,11 +1,9 @@
 import AppKit
-import Observation
 import SwiftUI
 
 /// Lightweight, borderless panel that shows the current voice wake transcript near the menu bar.
 @MainActor
-@Observable
-final class VoiceWakeOverlayController {
+final class VoiceWakeOverlayController: ObservableObject {
     static let shared = VoiceWakeOverlayController()
 
     let logger = Logger(subsystem: "ai.openclaw", category: "voicewake.overlay")
@@ -17,7 +15,7 @@ final class VoiceWakeOverlayController {
 
     enum Source: String { case wakeWord, pushToTalk }
 
-    var model = Model()
+    @Published var model = Model()
     var isVisible: Bool {
         self.model.isVisible
     }
@@ -34,13 +32,13 @@ final class VoiceWakeOverlayController {
         var level: Double = 0 // normalized 0...1 speech level for UI
     }
 
-    var window: NSPanel?
-    var hostingView: NSHostingView<VoiceWakeOverlayView>?
+    @Published var window: NSPanel?
+    @Published var hostingView: NSHostingView<VoiceWakeOverlayView>?
     var autoSendTask: Task<Void, Never>?
-    var autoSendToken: UUID?
-    var activeToken: UUID?
-    var activeSource: Source?
-    var lastLevelUpdate: TimeInterval = 0
+    @Published var autoSendToken: UUID?
+    @Published var activeToken: UUID?
+    @Published var activeSource: Source?
+    @Published var lastLevelUpdate: TimeInterval = 0
 
     let width: CGFloat = 360
     let padding: CGFloat = 10

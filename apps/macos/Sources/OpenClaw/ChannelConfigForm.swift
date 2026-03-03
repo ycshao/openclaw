@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct ConfigSchemaForm: View {
-    @Bindable var store: ChannelsStore
+    @ObservedObject var store: ChannelsStore
     let schema: ConfigSchemaNode
     let path: ConfigPath
 
@@ -346,7 +346,7 @@ struct ConfigSchemaForm: View {
 }
 
 struct ChannelConfigForm: View {
-    @Bindable var store: ChannelsStore
+    @ObservedObject var store: ChannelsStore
     let channelId: String
 
     var body: some View {

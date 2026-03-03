@@ -1,8 +1,7 @@
-import Observation
 import SwiftUI
 
 struct SettingsRootView: View {
-    @Bindable var state: AppState
+    @ObservedObject var state: AppState
     private let permissionMonitor = PermissionMonitor.shared
     @State private var monitoringPermissions = false
     @State private var selectedTab: SettingsTab = .general
@@ -90,12 +89,12 @@ struct SettingsRootView: View {
             }
             self.updatePermissionMonitoring(for: self.selectedTab)
         }
-        .onChange(of: self.state.debugPaneEnabled) { _, enabled in
+        .onChange(of: self.state.debugPaneEnabled) { enabled in
             if !enabled, self.selectedTab == .debug {
                 self.selectedTab = .general
             }
         }
-        .onChange(of: self.selectedTab) { _, newValue in
+        .onChange(of: self.selectedTab) { newValue in
             self.updatePermissionMonitoring(for: newValue)
         }
         .onDisappear { self.stopPermissionMonitoring() }

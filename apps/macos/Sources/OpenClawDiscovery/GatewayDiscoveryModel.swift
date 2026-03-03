@@ -1,12 +1,10 @@
 import Foundation
 import Network
-import Observation
 import OpenClawKit
 import OSLog
 
 @MainActor
-@Observable
-public final class GatewayDiscoveryModel {
+public final class GatewayDiscoveryModel: ObservableObject {
     public struct LocalIdentity: Equatable, Sendable {
         public var hostTokens: Set<String>
         public var displayTokens: Set<String>
@@ -62,8 +60,8 @@ public final class GatewayDiscoveryModel {
         }
     }
 
-    public var gateways: [DiscoveredGateway] = []
-    public var statusText: String = "Idle"
+    @Published public var gateways: [DiscoveredGateway] = []
+    @Published public var statusText: String = "Idle"
 
     private var browsers: [String: NWBrowser] = [:]
     private var resultsByDomain: [String: Set<NWBrowser.Result>] = [:]

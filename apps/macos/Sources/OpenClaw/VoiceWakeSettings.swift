@@ -1,13 +1,12 @@
 import AppKit
 import AVFoundation
-import Observation
 import Speech
 import SwabbleKit
 import SwiftUI
 import UniformTypeIdentifiers
 
 struct VoiceWakeSettings: View {
-    @Bindable var state: AppState
+    @ObservedObject var state: AppState
     let isActive: Bool
     @State private var testState: VoiceWakeTestState = .idle
     @State private var tester = VoiceWakeTester()
@@ -106,12 +105,12 @@ struct VoiceWakeSettings: View {
             self.startMicObserver()
             self.loadTriggerEntries()
         }
-        .onChange(of: self.state.voiceWakeMicID) { _, _ in
+        .onChange(of: self.state.voiceWakeMicID) { _ in
             guard !self.isPreview else { return }
             self.updateSelectedMicName()
             Task { await self.restartMeter() }
         }
-        .onChange(of: self.isActive) { _, active in
+        .onChange(of: self.isActive) { active in
             guard !self.isPreview else { return }
             if !active {
                 self.tester.stop()

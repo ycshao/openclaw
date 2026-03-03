@@ -33,20 +33,20 @@ extension OnboardingView {
             self.currentPage = 0
             self.updateMonitoring(for: 0)
         }
-        .onChange(of: self.currentPage) { _, newValue in
+        .onChange(of: self.currentPage) { newValue in
             self.updateMonitoring(for: self.activePageIndex(for: newValue))
         }
-        .onChange(of: self.state.connectionMode) { _, _ in
+        .onChange(of: self.state.connectionMode) { _ in
             let oldActive = self.activePageIndex
             self.reconcilePageForModeChange(previousActivePageIndex: oldActive)
             self.updateDiscoveryMonitoring(for: self.activePageIndex)
         }
-        .onChange(of: self.needsBootstrap) { _, _ in
+        .onChange(of: self.needsBootstrap) { _ in
             if self.currentPage >= self.pageOrder.count {
                 self.currentPage = max(0, self.pageOrder.count - 1)
             }
         }
-        .onChange(of: self.onboardingWizard.isComplete) { _, newValue in
+        .onChange(of: self.onboardingWizard.isComplete) { newValue in
             guard newValue, self.activePageIndex == self.wizardPageIndex else { return }
             self.handleNext()
         }

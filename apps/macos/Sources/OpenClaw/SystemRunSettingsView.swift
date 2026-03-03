@@ -1,5 +1,4 @@
 import Foundation
-import Observation
 import SwiftUI
 
 struct SystemRunSettingsView: View {
@@ -40,7 +39,7 @@ struct SystemRunSettingsView: View {
             }
         }
         .task { await self.model.refresh() }
-        .onChange(of: self.tab) { _, _ in
+        .onChange(of: self.tab) { _ in
             Task { await self.model.refreshSkillBins() }
         }
     }
@@ -230,19 +229,18 @@ struct ExecAllowlistRow: View {
 }
 
 @MainActor
-@Observable
-final class ExecApprovalsSettingsModel {
+final class ExecApprovalsSettingsModel: ObservableObject {
     private static let defaultsScopeId = "__defaults__"
-    var agentIds: [String] = []
-    var selectedAgentId: String = "main"
-    var defaultAgentId: String = "main"
-    var security: ExecSecurity = .deny
-    var ask: ExecAsk = .onMiss
-    var askFallback: ExecSecurity = .deny
-    var autoAllowSkills = false
-    var entries: [ExecAllowlistEntry] = []
-    var skillBins: [String] = []
-    var allowlistValidationMessage: String?
+    @Published var agentIds: [String] = []
+    @Published var selectedAgentId: String = "main"
+    @Published var defaultAgentId: String = "main"
+    @Published var security: ExecSecurity = .deny
+    @Published var ask: ExecAsk = .onMiss
+    @Published var askFallback: ExecSecurity = .deny
+    @Published var autoAllowSkills = false
+    @Published var entries: [ExecAllowlistEntry] = []
+    @Published var skillBins: [String] = []
+    @Published var allowlistValidationMessage: String?
 
     var agentPickerIds: [String] {
         [Self.defaultsScopeId] + self.agentIds

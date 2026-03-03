@@ -1,9 +1,8 @@
-import Observation
 import SwiftUI
 
 struct CronSettings: View {
-    @Bindable var store: CronJobsStore
-    @Bindable var channelsStore: ChannelsStore
+    @ObservedObject var store: CronJobsStore
+    @ObservedObject var channelsStore: ChannelsStore
     @State var showEditor = false
     @State var editingJob: CronJob?
     @State var editorError: String?

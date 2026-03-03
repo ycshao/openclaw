@@ -103,13 +103,13 @@ struct VoiceWakeOverlayView: View {
         .onAppear {
             self.updateFocusState(visible: self.controller.model.isVisible, editing: self.controller.model.isEditing)
         }
-        .onChange(of: self.controller.model.isVisible) { _, visible in
+        .onChange(of: self.controller.model.isVisible) { visible in
             self.updateFocusState(visible: visible, editing: self.controller.model.isEditing)
         }
-        .onChange(of: self.controller.model.isEditing) { _, editing in
+        .onChange(of: self.controller.model.isEditing) { editing in
             self.updateFocusState(visible: self.controller.model.isVisible, editing: editing)
         }
-        .onChange(of: self.controller.model.attributed) { _, _ in
+        .onChange(of: self.controller.model.attributed) { _ in
             self.controller.updateWindowFrame(animate: true)
         }
     }

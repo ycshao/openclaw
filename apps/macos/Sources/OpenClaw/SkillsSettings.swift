@@ -1,9 +1,8 @@
-import Observation
 import OpenClawProtocol
 import SwiftUI
 
 struct SkillsSettings: View {
-    @Bindable var state: AppState
+    @ObservedObject var state: AppState
     @State private var model = SkillsSettingsModel()
     @State private var envEditor: EnvEditorState?
     @State private var filter: SkillsFilter = .all
@@ -474,12 +473,11 @@ private struct EnvEditorView: View {
 }
 
 @MainActor
-@Observable
-final class SkillsSettingsModel {
-    var skills: [SkillStatus] = []
-    var isLoading = false
-    var error: String?
-    var statusMessage: String?
+final class SkillsSettingsModel: ObservableObject {
+    @Published var skills: [SkillStatus] = []
+    @Published var isLoading = false
+    @Published var error: String?
+    @Published var statusMessage: String?
     private var busySkills: Set<String> = []
 
     func isBusy(skill: SkillStatus) -> Bool {

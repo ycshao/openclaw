@@ -1,5 +1,4 @@
 import AppKit
-import Observation
 import OpenClawChatUI
 import OpenClawDiscovery
 import OpenClawIPC
@@ -55,7 +54,6 @@ final class OnboardingController {
 }
 
 struct OnboardingView: View {
-    @Environment(\.openSettings) var openSettings
     @State var currentPage = 0
     @State var isRequesting = false
     @State var installingCLI = false
@@ -72,13 +70,13 @@ struct OnboardingView: View {
     @State var didAutoKickoff = false
     @State var showAdvancedConnection = false
     @State var preferredGatewayID: String?
-    @State var gatewayDiscovery: GatewayDiscoveryModel
-    @State var onboardingChatModel: OpenClawChatViewModel
-    @State var onboardingSkillsModel = SkillsSettingsModel()
-    @State var onboardingWizard = OnboardingWizardModel()
+    @StateObject var gatewayDiscovery: GatewayDiscoveryModel
+    @StateObject var onboardingChatModel: OpenClawChatViewModel
+    @StateObject var onboardingSkillsModel = SkillsSettingsModel()
+    @StateObject var onboardingWizard = OnboardingWizardModel()
     @State var didLoadOnboardingSkills = false
     @State var localGatewayProbe: LocalGatewayProbe?
-    @Bindable var state: AppState
+    @ObservedObject var state: AppState
     var permissionMonitor: PermissionMonitor
 
     static let windowWidth: CGFloat = 630
@@ -158,11 +156,11 @@ struct OnboardingView: View {
             localDisplayName: InstanceIdentity.displayName,
             filterLocalGateways: false))
     {
-        self.state = state
+        _state = ObservedObject(wrappedValue: state)
         self.permissionMonitor = permissionMonitor
-        self._gatewayDiscovery = State(initialValue: discoveryModel)
-        self._onboardingChatModel = State(
-            initialValue: OpenClawChatViewModel(
+        _gatewayDiscovery = StateObject(wrappedValue: discoveryModel)
+        _onboardingChatModel = StateObject(
+            wrappedValue: OpenClawChatViewModel(
                 sessionKey: "onboarding",
                 transport: MacGatewayChatTransport()))
     }

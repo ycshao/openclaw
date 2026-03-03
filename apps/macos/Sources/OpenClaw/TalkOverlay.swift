@@ -1,11 +1,9 @@
 import AppKit
-import Observation
 import OSLog
 import SwiftUI
 
 @MainActor
-@Observable
-final class TalkOverlayController {
+final class TalkOverlayController: ObservableObject {
     static let shared = TalkOverlayController()
     static let overlaySize: CGFloat = 440
     static let orbSize: CGFloat = 96
@@ -21,7 +19,7 @@ final class TalkOverlayController {
         var level: Double = 0
     }
 
-    var model = Model()
+    @Published var model = Model()
     private var window: NSPanel?
     private var hostingView: NSHostingView<TalkOverlayView>?
     private let screenInset: CGFloat = 0

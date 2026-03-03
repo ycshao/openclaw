@@ -1,5 +1,4 @@
 import Foundation
-import Observation
 import OpenClawProtocol
 
 struct ChannelsStatusSnapshot: Codable {
@@ -220,34 +219,33 @@ struct ConfigSnapshot: Codable {
 }
 
 @MainActor
-@Observable
-final class ChannelsStore {
+final class ChannelsStore: ObservableObject {
     static let shared = ChannelsStore()
 
-    var snapshot: ChannelsStatusSnapshot?
-    var lastError: String?
-    var lastSuccess: Date?
-    var isRefreshing = false
+    @Published var snapshot: ChannelsStatusSnapshot?
+    @Published var lastError: String?
+    @Published var lastSuccess: Date?
+    @Published var isRefreshing = false
 
-    var whatsappLoginMessage: String?
-    var whatsappLoginQrDataUrl: String?
-    var whatsappLoginConnected: Bool?
-    var whatsappBusy = false
-    var telegramBusy = false
+    @Published var whatsappLoginMessage: String?
+    @Published var whatsappLoginQrDataUrl: String?
+    @Published var whatsappLoginConnected: Bool?
+    @Published var whatsappBusy = false
+    @Published var telegramBusy = false
 
-    var configStatus: String?
-    var isSavingConfig = false
-    var configSchemaLoading = false
-    var configSchema: ConfigSchemaNode?
-    var configUiHints: [String: ConfigUiHint] = [:]
-    var configDraft: [String: Any] = [:]
-    var configDirty = false
+    @Published var configStatus: String?
+    @Published var isSavingConfig = false
+    @Published var configSchemaLoading = false
+    @Published var configSchema: ConfigSchemaNode?
+    @Published var configUiHints: [String: ConfigUiHint] = [:]
+    @Published var configDraft: [String: Any] = [:]
+    @Published var configDirty = false
 
     let interval: TimeInterval = 45
     let isPreview: Bool
     var pollTask: Task<Void, Never>?
-    var configRoot: [String: Any] = [:]
-    var configLoaded = false
+    @Published var configRoot: [String: Any] = [:]
+    @Published var configLoaded = false
 
     func channelMetaEntry(_ id: String) -> ChannelsStatusSnapshot.ChannelUiMetaEntry? {
         self.snapshot?.channelMeta?.first(where: { $0.id == id })

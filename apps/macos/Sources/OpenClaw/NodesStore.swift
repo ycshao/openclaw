@@ -1,5 +1,4 @@
 import Foundation
-import Observation
 import OSLog
 
 struct NodeInfo: Identifiable, Codable {
@@ -37,14 +36,13 @@ private struct NodeListResponse: Codable {
 }
 
 @MainActor
-@Observable
-final class NodesStore {
+final class NodesStore: ObservableObject {
     static let shared = NodesStore()
 
-    var nodes: [NodeInfo] = []
-    var lastError: String?
-    var statusMessage: String?
-    var isLoading = false
+    @Published var nodes: [NodeInfo] = []
+    @Published var lastError: String?
+    @Published var statusMessage: String?
+    @Published var isLoading = false
 
     private let logger = Logger(subsystem: "ai.openclaw", category: "nodes")
     private var task: Task<Void, Never>?

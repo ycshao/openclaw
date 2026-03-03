@@ -1,15 +1,13 @@
 import AppKit
-import Observation
 import QuartzCore
 import SwiftUI
 
 /// Lightweight, borderless panel for in-app "toast" notifications (bypasses macOS Notification Center).
 @MainActor
-@Observable
-final class NotifyOverlayController {
+final class NotifyOverlayController: ObservableObject {
     static let shared = NotifyOverlayController()
 
-    private(set) var model = Model()
+    @Published private(set) var model = Model()
     var isVisible: Bool {
         self.model.isVisible
     }

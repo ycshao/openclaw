@@ -1,12 +1,10 @@
 import AppKit
 import Foundation
-import Observation
 import ServiceManagement
 import SwiftUI
 
 @MainActor
-@Observable
-final class AppState {
+final class AppState: ObservableObject {
     private let isPreview: Bool
     private var isInitializing = true
     private var configWatcher: ConfigFileWatcher?
@@ -29,30 +27,30 @@ final class AppState {
         case direct
     }
 
-    var isPaused: Bool {
+    @Published var isPaused: Bool {
         didSet { self.ifNotPreview { UserDefaults.standard.set(self.isPaused, forKey: pauseDefaultsKey) } }
     }
 
-    var launchAtLogin: Bool {
+    @Published var launchAtLogin: Bool {
         didSet {
             guard !self.isInitializing else { return }
             self.ifNotPreview { Task { AppStateStore.updateLaunchAtLogin(enabled: self.launchAtLogin) } }
         }
     }
 
-    var onboardingSeen: Bool {
+    @Published var onboardingSeen: Bool {
         didSet { self.ifNotPreview { UserDefaults.standard.set(self.onboardingSeen, forKey: onboardingSeenKey) }
         }
     }
 
-    var debugPaneEnabled: Bool {
+    @Published var debugPaneEnabled: Bool {
         didSet {
             self.ifNotPreview { UserDefaults.standard.set(self.debugPaneEnabled, forKey: debugPaneEnabledKey) }
             CanvasManager.shared.refreshDebugStatus()
         }
     }
 
-    var swabbleEnabled: Bool {
+    @Published var swabbleEnabled: Bool {
         didSet {
             self.ifNotPreview {
                 UserDefaults.standard.set(self.swabbleEnabled, forKey: swabbleEnabledKey)
@@ -61,7 +59,7 @@ final class AppState {
         }
     }
 
-    var swabbleTriggerWords: [String] {
+    @Published var swabbleTriggerWords: [String] {
         didSet {
             // Preserve the raw editing state; sanitization happens when we actually use the triggers.
             self.ifNotPreview {
@@ -74,21 +72,21 @@ final class AppState {
         }
     }
 
-    var voiceWakeTriggerChime: VoiceWakeChime {
+    @Published var voiceWakeTriggerChime: VoiceWakeChime {
         didSet { self.ifNotPreview { self.storeChime(self.voiceWakeTriggerChime, key: voiceWakeTriggerChimeKey) } }
     }
 
-    var voiceWakeSendChime: VoiceWakeChime {
+    @Published var voiceWakeSendChime: VoiceWakeChime {
         didSet { self.ifNotPreview { self.storeChime(self.voiceWakeSendChime, key: voiceWakeSendChimeKey) } }
     }
 
-    var iconAnimationsEnabled: Bool {
+    @Published var iconAnimationsEnabled: Bool {
         didSet { self.ifNotPreview { UserDefaults.standard.set(
             self.iconAnimationsEnabled,
             forKey: iconAnimationsEnabledKey) } }
     }
 
-    var showDockIcon: Bool {
+    @Published var showDockIcon: Bool {
         didSet {
             self.ifNotPreview {
                 UserDefaults.standard.set(self.showDockIcon, forKey: showDockIconKey)
@@ -97,7 +95,7 @@ final class AppState {
         }
     }
 
-    var voiceWakeMicID: String {
+    @Published var voiceWakeMicID: String {
         didSet {
             self.ifNotPreview {
                 UserDefaults.standard.set(self.voiceWakeMicID, forKey: voiceWakeMicKey)
@@ -108,11 +106,11 @@ final class AppState {
         }
     }
 
-    var voiceWakeMicName: String {
+    @Published var voiceWakeMicName: String {
         didSet { self.ifNotPreview { UserDefaults.standard.set(self.voiceWakeMicName, forKey: voiceWakeMicNameKey) } }
     }
 
-    var voiceWakeLocaleID: String {
+    @Published var voiceWakeLocaleID: String {
         didSet {
             self.ifNotPreview {
                 UserDefaults.standard.set(self.voiceWakeLocaleID, forKey: voiceWakeLocaleKey)
@@ -123,19 +121,19 @@ final class AppState {
         }
     }
 
-    var voiceWakeAdditionalLocaleIDs: [String] {
+    @Published var voiceWakeAdditionalLocaleIDs: [String] {
         didSet { self.ifNotPreview { UserDefaults.standard.set(
             self.voiceWakeAdditionalLocaleIDs,
             forKey: voiceWakeAdditionalLocalesKey) } }
     }
 
-    var voicePushToTalkEnabled: Bool {
+    @Published var voicePushToTalkEnabled: Bool {
         didSet { self.ifNotPreview { UserDefaults.standard.set(
             self.voicePushToTalkEnabled,
             forKey: voicePushToTalkEnabledKey) } }
     }
 
-    var talkEnabled: Bool {
+    @Published var talkEnabled: Bool {
         didSet {
             self.ifNotPreview {
                 UserDefaults.standard.set(self.talkEnabled, forKey: talkEnabledKey)
@@ -145,17 +143,17 @@ final class AppState {
     }
 
     /// Gateway-provided UI accent color (hex). Optional; clients provide a default.
-    var seamColorHex: String?
+    @Published var seamColorHex: String?
 
-    var iconOverride: IconOverrideSelection {
+    @Published var iconOverride: IconOverrideSelection {
         didSet { self.ifNotPreview { UserDefaults.standard.set(self.iconOverride.rawValue, forKey: iconOverrideKey) } }
     }
 
-    var isWorking: Bool = false
-    var earBoostActive: Bool = false
-    var blinkTick: Int = 0
-    var sendCelebrationTick: Int = 0
-    var heartbeatsEnabled: Bool {
+    @Published var isWorking: Bool = false
+    @Published var earBoostActive: Bool = false
+    @Published var blinkTick: Int = 0
+    @Published var sendCelebrationTick: Int = 0
+    @Published var heartbeatsEnabled: Bool {
         didSet {
             self.ifNotPreview {
                 UserDefaults.standard.set(self.heartbeatsEnabled, forKey: heartbeatsEnabledKey)
@@ -164,22 +162,22 @@ final class AppState {
         }
     }
 
-    var connectionMode: ConnectionMode {
+    @Published var connectionMode: ConnectionMode {
         didSet {
             self.ifNotPreview { UserDefaults.standard.set(self.connectionMode.rawValue, forKey: connectionModeKey) }
             self.syncGatewayConfigIfNeeded()
         }
     }
 
-    var remoteTransport: RemoteTransport {
+    @Published var remoteTransport: RemoteTransport {
         didSet { self.syncGatewayConfigIfNeeded() }
     }
 
-    var canvasEnabled: Bool {
+    @Published var canvasEnabled: Bool {
         didSet { self.ifNotPreview { UserDefaults.standard.set(self.canvasEnabled, forKey: canvasEnabledKey) } }
     }
 
-    var execApprovalMode: ExecApprovalQuickMode {
+    @Published var execApprovalMode: ExecApprovalQuickMode {
         didSet {
             self.ifNotPreview {
                 ExecApprovalsStore.updateDefaults { defaults in
@@ -191,9 +189,9 @@ final class AppState {
     }
 
     /// Tracks whether the Canvas panel is currently visible (not persisted).
-    var canvasPanelVisible: Bool = false
+    @Published var canvasPanelVisible: Bool = false
 
-    var peekabooBridgeEnabled: Bool {
+    @Published var peekabooBridgeEnabled: Bool {
         didSet {
             self.ifNotPreview {
                 UserDefaults.standard.set(self.peekabooBridgeEnabled, forKey: peekabooBridgeEnabledKey)
@@ -202,26 +200,26 @@ final class AppState {
         }
     }
 
-    var remoteTarget: String {
+    @Published var remoteTarget: String {
         didSet {
             self.ifNotPreview { UserDefaults.standard.set(self.remoteTarget, forKey: remoteTargetKey) }
             self.syncGatewayConfigIfNeeded()
         }
     }
 
-    var remoteUrl: String {
+    @Published var remoteUrl: String {
         didSet { self.syncGatewayConfigIfNeeded() }
     }
 
-    var remoteIdentity: String {
+    @Published var remoteIdentity: String {
         didSet { self.ifNotPreview { UserDefaults.standard.set(self.remoteIdentity, forKey: remoteIdentityKey) } }
     }
 
-    var remoteProjectRoot: String {
+    @Published var remoteProjectRoot: String {
         didSet { self.ifNotPreview { UserDefaults.standard.set(self.remoteProjectRoot, forKey: remoteProjectRootKey) } }
     }
 
-    var remoteCliPath: String {
+    @Published var remoteCliPath: String {
         didSet { self.ifNotPreview { UserDefaults.standard.set(self.remoteCliPath, forKey: remoteCliPathKey) } }
     }
 

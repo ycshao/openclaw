@@ -1,16 +1,15 @@
 import AppKit
-import Observation
 import OpenClawDiscovery
 import OpenClawIPC
 import OpenClawKit
 import SwiftUI
 
 struct GeneralSettings: View {
-    @Bindable var state: AppState
+    @ObservedObject var state: AppState
     @AppStorage(cameraEnabledKey) private var cameraEnabled: Bool = false
     private let healthStore = HealthStore.shared
     private let gatewayManager = GatewayProcessManager.shared
-    @State private var gatewayDiscovery = GatewayDiscoveryModel(
+    @StateObject private var gatewayDiscovery = GatewayDiscoveryModel(
         localDisplayName: InstanceIdentity.displayName)
     @State private var gatewayStatus: GatewayEnvironmentStatus = .checking
     @State private var remoteStatus: RemoteStatus = .idle
@@ -88,7 +87,7 @@ struct GeneralSettings: View {
             guard !self.isPreview else { return }
             self.refreshGatewayStatus()
         }
-        .onChange(of: self.state.canvasEnabled) { _, enabled in
+        .onChange(of: self.state.canvasEnabled) { enabled in
             if !enabled {
                 CanvasManager.shared.hideAll()
             }

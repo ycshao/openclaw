@@ -59,7 +59,7 @@ private struct LocationAccessSettings: View {
         .onAppear {
             self.lastLocationModeRaw = self.locationModeRaw
         }
-        .onChange(of: self.locationModeRaw) { _, newValue in
+        .onChange(of: self.locationModeRaw) { newValue in
             let previous = self.lastLocationModeRaw
             self.lastLocationModeRaw = newValue
             guard let mode = OpenClawLocationMode(rawValue: newValue) else { return }

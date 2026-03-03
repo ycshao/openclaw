@@ -11,7 +11,7 @@ extension ChannelsSettings {
             self.store.start()
             self.ensureSelection()
         }
-        .onChange(of: self.orderedChannels) { _, _ in
+        .onChange(of: self.orderedChannels) { _ in
             self.ensureSelection()
         }
         .onDisappear { self.store.stop() }

@@ -586,10 +586,10 @@ private struct TypingDots: View {
         }
         .onAppear { self.updateAnimationState() }
         .onDisappear { self.animate = false }
-        .onChange(of: self.scenePhase) { _, _ in
+        .onChange(of: self.scenePhase) { _ in
             self.updateAnimationState()
         }
-        .onChange(of: self.reduceMotion) { _, _ in
+        .onChange(of: self.reduceMotion) { _ in
             self.updateAnimationState()
         }
     }

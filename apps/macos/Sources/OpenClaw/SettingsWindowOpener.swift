@@ -14,20 +14,9 @@ private protocol SettingsWindowMenuActions {
 final class SettingsWindowOpener {
     static let shared = SettingsWindowOpener()
 
-    private var openSettingsAction: OpenSettingsAction?
-
-    func register(openSettings: OpenSettingsAction) {
-        self.openSettingsAction = openSettings
-    }
-
     func open() {
         NSApp.activate(ignoringOtherApps: true)
-        if let openSettingsAction {
-            openSettingsAction()
-            return
-        }
-
-        // Fallback path: mimic the built-in Settings menu item action.
+        // Use AppKit selectors which work on macOS 12+ (Settings scene responds to showSettingsWindow:).
         let didOpen = NSApp.sendAction(#selector(SettingsWindowMenuActions.showSettingsWindow(_:)), to: nil, from: nil)
         if !didOpen {
             _ = NSApp.sendAction(#selector(SettingsWindowMenuActions.showPreferencesWindow(_:)), to: nil, from: nil)

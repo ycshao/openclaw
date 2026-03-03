@@ -1,4 +1,3 @@
-import Observation
 import OpenClawProtocol
 import SwiftUI
 
@@ -31,7 +30,7 @@ extension OnboardingView {
 }
 
 private struct OnboardingWizardCardContent: View {
-    @Bindable var wizard: OnboardingWizardModel
+    @ObservedObject var wizard: OnboardingWizardModel
     let mode: AppState.ConnectionMode
     let workspacePath: String
 

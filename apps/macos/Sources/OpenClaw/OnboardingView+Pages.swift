@@ -590,7 +590,7 @@ extension OnboardingView {
                 }
                 self.skillsOverview
                 Toggle("Launch at login", isOn: self.$state.launchAtLogin)
-                    .onChange(of: self.state.launchAtLogin) { _, newValue in
+                    .onChange(of: self.state.launchAtLogin) { newValue in
                         AppStateStore.updateLaunchAtLogin(enabled: newValue)
                     }
             }

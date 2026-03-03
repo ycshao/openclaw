@@ -1,5 +1,4 @@
 import Foundation
-import Observation
 import SwiftUI
 
 #if !os(macOS)
@@ -9,7 +8,7 @@ import UniformTypeIdentifiers
 
 @MainActor
 struct OpenClawChatComposer: View {
-    @Bindable var viewModel: OpenClawChatViewModel
+    @ObservedObject var viewModel: OpenClawChatViewModel
     let style: OpenClawChatView.Style
     let showsSessionSwitcher: Bool
 
@@ -46,17 +45,25 @@ struct OpenClawChatComposer: View {
 
             #if os(macOS)
             if self.style == .standard {
-                let shape = UnevenRoundedRectangle(
-                    cornerRadii: RectangleCornerRadii(
-                        topLeading: 0,
-                        bottomLeading: cornerRadius,
-                        bottomTrailing: cornerRadius,
-                        topTrailing: 0),
-                    style: .continuous)
-                shape
-                    .fill(OpenClawChatTheme.composerBackground)
-                    .overlay(shape.strokeBorder(OpenClawChatTheme.composerBorder, lineWidth: 1))
-                    .shadow(color: .black.opacity(0.12), radius: 12, y: 6)
+                if #available(macOS 13, *) {
+                    let shape = UnevenRoundedRectangle(
+                        cornerRadii: RectangleCornerRadii(
+                            topLeading: 0,
+                            bottomLeading: cornerRadius,
+                            bottomTrailing: cornerRadius,
+                            topTrailing: 0),
+                        style: .continuous)
+                    shape
+                        .fill(OpenClawChatTheme.composerBackground)
+                        .overlay(shape.strokeBorder(OpenClawChatTheme.composerBorder, lineWidth: 1))
+                        .shadow(color: .black.opacity(0.12), radius: 12, y: 6)
+                } else {
+                    let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    shape
+                        .fill(OpenClawChatTheme.composerBackground)
+                        .overlay(shape.strokeBorder(OpenClawChatTheme.composerBorder, lineWidth: 1))
+                        .shadow(color: .black.opacity(0.12), radius: 12, y: 6)
+                }
             } else {
                 let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                 shape
@@ -133,7 +140,7 @@ struct OpenClawChatComposer: View {
         .help("Add Image")
         .buttonStyle(.bordered)
         .controlSize(.small)
-        .onChange(of: self.pickerItems) { _, newItems in
+        .onChange(of: self.pickerItems) { newItems in
             Task { await self.loadPhotosPickerItems(newItems) }
         }
         #endif

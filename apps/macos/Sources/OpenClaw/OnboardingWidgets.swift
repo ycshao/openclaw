@@ -47,7 +47,7 @@ struct GlowingOpenClawIcon: View {
             height: glowCanvasSize + (glowBlurRadius * 2))
         .onAppear { self.updateBreatheAnimation() }
         .onDisappear { self.breathe = false }
-        .onChange(of: self.scenePhase) { _, _ in
+        .onChange(of: self.scenePhase) { _ in
             self.updateBreatheAnimation()
         }
     }

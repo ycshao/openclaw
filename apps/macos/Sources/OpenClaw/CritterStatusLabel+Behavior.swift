@@ -30,26 +30,26 @@ extension CritterStatusLabel {
                         try? await Task.sleep(nanoseconds: 350_000_000)
                     }
                 }
-                .onChange(of: self.isPaused) { _, _ in self.resetMotion() }
-                .onChange(of: self.blinkTick) { _, _ in
+                .onChange(of: self.isPaused) { _ in self.resetMotion() }
+                .onChange(of: self.blinkTick) { _ in
                     guard self.effectiveAnimationsEnabled, !self.earBoostActive else { return }
                     self.blink()
                 }
-                .onChange(of: self.sendCelebrationTick) { _, _ in
+                .onChange(of: self.sendCelebrationTick) { _ in
                     guard self.effectiveAnimationsEnabled, !self.earBoostActive else { return }
                     self.wiggleLegs()
                 }
-                .onChange(of: self.animationsEnabled) { _, enabled in
+                .onChange(of: self.animationsEnabled) { enabled in
                     if enabled, !self.isSleeping {
                         self.scheduleRandomTimers(from: Date())
                     } else {
                         self.resetMotion()
                     }
                 }
-                .onChange(of: self.isSleeping) { _, _ in
+                .onChange(of: self.isSleeping) { _ in
                     self.resetMotion()
                 }
-                .onChange(of: self.earBoostActive) { _, active in
+                .onChange(of: self.earBoostActive) { active in
                     if active {
                         self.resetMotion()
                     } else if self.effectiveAnimationsEnabled {

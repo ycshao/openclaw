@@ -1,6 +1,5 @@
 import Foundation
 import Network
-import Observation
 import SwiftUI
 
 struct HealthSnapshot: Codable, Sendable {
@@ -68,16 +67,15 @@ enum HealthState: Equatable {
 }
 
 @MainActor
-@Observable
-final class HealthStore {
+final class HealthStore: ObservableObject {
     static let shared = HealthStore()
 
     private static let logger = Logger(subsystem: "ai.openclaw", category: "health")
 
-    private(set) var snapshot: HealthSnapshot?
-    private(set) var lastSuccess: Date?
-    private(set) var lastError: String?
-    private(set) var isRefreshing = false
+    @Published private(set) var snapshot: HealthSnapshot?
+    @Published private(set) var lastSuccess: Date?
+    @Published private(set) var lastError: String?
+    @Published private(set) var isRefreshing = false
 
     private var loopTask: Task<Void, Never>?
     private let refreshInterval: TimeInterval = 60

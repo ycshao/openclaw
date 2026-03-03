@@ -4,7 +4,7 @@ import SwiftUI
 struct ConfigSettings: View {
     private let isPreview = ProcessInfo.processInfo.isPreview
     private let isNixMode = ProcessInfo.processInfo.isNixMode
-    @Bindable var store: ChannelsStore
+    @ObservedObject var store: ChannelsStore
     @State private var hasLoaded = false
     @State private var activeSectionKey: String?
     @State private var activeSubsection: SubsectionSelection?
@@ -27,7 +27,7 @@ struct ConfigSettings: View {
             await self.store.loadConfig()
         }
         .onAppear { self.ensureSelection() }
-        .onChange(of: self.store.configSchemaLoading) { _, loading in
+        .onChange(of: self.store.configSchemaLoading) { loading in
             if !loading { self.ensureSelection() }
         }
     }

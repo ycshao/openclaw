@@ -1,6 +1,5 @@
 import Cocoa
 import Foundation
-import Observation
 import OpenClawKit
 import OpenClawProtocol
 import OSLog
@@ -31,15 +30,14 @@ struct InstanceInfo: Identifiable, Codable {
 }
 
 @MainActor
-@Observable
-final class InstancesStore {
+final class InstancesStore: ObservableObject {
     static let shared = InstancesStore()
     let isPreview: Bool
 
-    var instances: [InstanceInfo] = []
-    var lastError: String?
-    var statusMessage: String?
-    var isLoading = false
+    @Published var instances: [InstanceInfo] = []
+    @Published var lastError: String?
+    @Published var statusMessage: String?
+    @Published var isLoading = false
 
     private let logger = Logger(subsystem: "ai.openclaw", category: "instances")
     private var task: Task<Void, Never>?

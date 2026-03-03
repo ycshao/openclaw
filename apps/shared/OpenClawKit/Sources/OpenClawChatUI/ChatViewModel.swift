@@ -1,6 +1,5 @@
 import OpenClawKit
 import Foundation
-import Observation
 import OSLog
 import UniformTypeIdentifiers
 
@@ -13,33 +12,30 @@ import UIKit
 private let chatUILogger = Logger(subsystem: "ai.openclaw", category: "OpenClawChatUI")
 
 @MainActor
-@Observable
-public final class OpenClawChatViewModel {
-    public private(set) var messages: [OpenClawChatMessage] = []
-    public var input: String = ""
-    public var thinkingLevel: String = "off"
-    public private(set) var isLoading = false
-    public private(set) var isSending = false
-    public private(set) var isAborting = false
-    public var errorText: String?
-    public var attachments: [OpenClawPendingAttachment] = []
-    public private(set) var healthOK: Bool = false
-    public private(set) var pendingRunCount: Int = 0
+public final class OpenClawChatViewModel: ObservableObject {
+    @Published public private(set) var messages: [OpenClawChatMessage] = []
+    @Published public var input: String = ""
+    @Published public var thinkingLevel: String = "off"
+    @Published public private(set) var isLoading = false
+    @Published public private(set) var isSending = false
+    @Published public private(set) var isAborting = false
+    @Published public var errorText: String?
+    @Published public var attachments: [OpenClawPendingAttachment] = []
+    @Published public private(set) var healthOK: Bool = false
+    @Published public private(set) var pendingRunCount: Int = 0
 
-    public private(set) var sessionKey: String
-    public private(set) var sessionId: String?
-    public private(set) var streamingAssistantText: String?
-    public private(set) var pendingToolCalls: [OpenClawChatPendingToolCall] = []
-    public private(set) var sessions: [OpenClawChatSessionEntry] = []
+    @Published public private(set) var sessionKey: String
+    @Published public private(set) var sessionId: String?
+    @Published public private(set) var streamingAssistantText: String?
+    @Published public private(set) var pendingToolCalls: [OpenClawChatPendingToolCall] = []
+    @Published public private(set) var sessions: [OpenClawChatSessionEntry] = []
     private let transport: any OpenClawChatTransport
 
-    @ObservationIgnored
     private nonisolated(unsafe) var eventTask: Task<Void, Never>?
     private var pendingRuns = Set<String>() {
         didSet { self.pendingRunCount = self.pendingRuns.count }
     }
 
-    @ObservationIgnored
     private nonisolated(unsafe) var pendingRunTimeoutTasks: [String: Task<Void, Never>] = [:]
     private let pendingRunTimeoutMs: UInt64 = 120_000
 

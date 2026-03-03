@@ -10,9 +10,10 @@ public struct OpenClawChatView: View {
         case onboarding
     }
 
-    @State private var viewModel: OpenClawChatViewModel
+    @StateObject private var viewModel: OpenClawChatViewModel
     @State private var scrollerBottomID = UUID()
-    @State private var scrollPosition: UUID?
+    @State private var scrollAnchorID: UUID?
+    @State private var legacyScrollProxy: ScrollViewProxy?
     @State private var showSessions = false
     @State private var hasPerformedInitialScroll = false
     @State private var isPinnedToBottom = true
@@ -51,7 +52,7 @@ public struct OpenClawChatView: View {
         markdownVariant: ChatMarkdownVariant = .standard,
         userAccent: Color? = nil)
     {
-        self._viewModel = State(initialValue: viewModel)
+        self._viewModel = StateObject(wrappedValue: viewModel)
         self.showsSessionSwitcher = showsSessionSwitcher
         self.style = style
         self.markdownVariant = markdownVariant
@@ -91,31 +92,34 @@ public struct OpenClawChatView: View {
 
     private var messageList: some View {
         ZStack {
-            ScrollView {
-                LazyVStack(spacing: Layout.messageSpacing) {
-                    self.messageListRows
+            ScrollViewReader { proxy in
+                ScrollView {
+                    LazyVStack(spacing: Layout.messageSpacing) {
+                        self.messageListRows
 
-                    Color.clear
-                        #if os(macOS)
-                        .frame(height: Layout.messageListPaddingBottom)
-                        #else
-                        .frame(height: Layout.messageListPaddingBottom + 1)
-                        #endif
-                        .id(self.scrollerBottomID)
+                        Color.clear
+                            #if os(macOS)
+                            .frame(height: Layout.messageListPaddingBottom)
+                            #else
+                            .frame(height: Layout.messageListPaddingBottom + 1)
+                            #endif
+                            .id(self.scrollerBottomID)
+                    }
+                    // Use scroll targets for stable auto-scroll without ScrollViewReader relayout glitches.
+                    .compatScrollTargetLayout()
+                    .padding(.top, Layout.messageListPaddingTop)
+                    .padding(.horizontal, Layout.messageListPaddingHorizontal)
                 }
-                // Use scroll targets for stable auto-scroll without ScrollViewReader relayout glitches.
-                .scrollTargetLayout()
-                .padding(.top, Layout.messageListPaddingTop)
-                .padding(.horizontal, Layout.messageListPaddingHorizontal)
-            }
-            #if !os(macOS)
-            .scrollDismissesKeyboard(.interactively)
-            #endif
-            // Keep the scroll pinned to the bottom for new messages.
-            .scrollPosition(id: self.$scrollPosition, anchor: .bottom)
-            .onChange(of: self.scrollPosition) { _, position in
-                guard let position else { return }
-                self.isPinnedToBottom = position == self.scrollerBottomID
+                #if !os(macOS)
+                .scrollDismissesKeyboard(.interactively)
+                #endif
+                // Keep the scroll pinned to the bottom for new messages.
+                .compatScrollPosition(id: self.$scrollAnchorID)
+                .onChange(of: self.scrollAnchorID) { position in
+                    guard let position else { return }
+                    self.isPinnedToBottom = position == self.scrollerBottomID
+                }
+                .onAppear { self.legacyScrollProxy = proxy }
             }
 
             if self.viewModel.isLoading {
@@ -133,53 +137,59 @@ public struct OpenClawChatView: View {
             TapGesture().onEnded {
                 self.dismissKeyboardIfNeeded()
             })
-        .onChange(of: self.viewModel.isLoading) { _, isLoading in
+        .onChange(of: self.viewModel.isLoading) { isLoading in
             guard !isLoading, !self.hasPerformedInitialScroll else { return }
-            self.scrollPosition = self.scrollerBottomID
+            self.scrollToBottom()
             self.hasPerformedInitialScroll = true
             self.isPinnedToBottom = true
         }
-        .onChange(of: self.viewModel.sessionKey) { _, _ in
+        .onChange(of: self.viewModel.sessionKey) { _ in
             self.hasPerformedInitialScroll = false
             self.isPinnedToBottom = true
         }
-        .onChange(of: self.viewModel.isSending) { _, isSending in
+        .onChange(of: self.viewModel.isSending) { isSending in
             // Scroll to bottom when user sends a message, even if scrolled up.
             guard isSending, self.hasPerformedInitialScroll else { return }
             self.isPinnedToBottom = true
-            withAnimation(.snappy(duration: 0.22)) {
-                self.scrollPosition = self.scrollerBottomID
-            }
+            self.scrollToBottom(animated: true)
         }
-        .onChange(of: self.viewModel.messages.count) { _, _ in
+        .onChange(of: self.viewModel.messages.count) { _ in
             guard self.hasPerformedInitialScroll else { return }
             if let lastMessage = self.viewModel.messages.last,
                lastMessage.role.lowercased() == "user",
                lastMessage.id != self.lastUserMessageID {
                 self.lastUserMessageID = lastMessage.id
                 self.isPinnedToBottom = true
-                withAnimation(.snappy(duration: 0.22)) {
-                    self.scrollPosition = self.scrollerBottomID
-                }
+                self.scrollToBottom(animated: true)
                 return
             }
 
             guard self.isPinnedToBottom else { return }
-            withAnimation(.snappy(duration: 0.22)) {
-                self.scrollPosition = self.scrollerBottomID
-            }
+            self.scrollToBottom(animated: true)
         }
-        .onChange(of: self.viewModel.pendingRunCount) { _, _ in
+        .onChange(of: self.viewModel.pendingRunCount) { _ in
             guard self.hasPerformedInitialScroll, self.isPinnedToBottom else { return }
-            withAnimation(.snappy(duration: 0.22)) {
-                self.scrollPosition = self.scrollerBottomID
-            }
+            self.scrollToBottom(animated: true)
         }
-        .onChange(of: self.viewModel.streamingAssistantText) { _, _ in
+        .onChange(of: self.viewModel.streamingAssistantText) { _ in
             guard self.hasPerformedInitialScroll, self.isPinnedToBottom else { return }
-            withAnimation(.snappy(duration: 0.22)) {
-                self.scrollPosition = self.scrollerBottomID
+            self.scrollToBottom(animated: true)
+        }
+    }
+
+    private func scrollToBottom(animated: Bool = false) {
+        if #available(iOS 17, macOS 14, *) {
+            if animated {
+                withAnimation(.easeInOut(duration: 0.22)) { self.scrollAnchorID = self.scrollerBottomID }
+            } else {
+                self.scrollAnchorID = self.scrollerBottomID
             }
+        } else if animated {
+            withAnimation(.easeInOut(duration: 0.22)) {
+                self.legacyScrollProxy?.scrollTo(self.scrollerBottomID, anchor: .bottom)
+            }
+        } else {
+            self.legacyScrollProxy?.scrollTo(self.scrollerBottomID, anchor: .bottom)
         }
     }
 
@@ -523,5 +533,26 @@ private struct ChatNoticeBanner: View {
                 .overlay(
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)))
+    }
+}
+
+// MARK: - Scroll compatibility shims (macOS 12 / iOS 16 fallbacks)
+private extension View {
+    @ViewBuilder
+    func compatScrollTargetLayout() -> some View {
+        if #available(iOS 17, macOS 14, *) {
+            self.scrollTargetLayout()
+        } else {
+            self
+        }
+    }
+
+    @ViewBuilder
+    func compatScrollPosition(id: Binding<UUID?>) -> some View {
+        if #available(iOS 17, macOS 14, *) {
+            self.scrollPosition(id: id, anchor: .bottom)
+        } else {
+            self
+        }
     }
 }

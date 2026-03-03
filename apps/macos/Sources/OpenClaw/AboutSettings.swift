@@ -95,7 +95,7 @@ struct AboutSettings: View {
             updater.automaticallyDownloadsUpdates = self.autoCheckEnabled
             self.didLoadUpdaterState = true
         }
-        .onChange(of: self.autoCheckEnabled) { _, newValue in
+        .onChange(of: self.autoCheckEnabled) { newValue in
             self.updater?.automaticallyChecksForUpdates = newValue
             self.updater?.automaticallyDownloadsUpdates = newValue
         }

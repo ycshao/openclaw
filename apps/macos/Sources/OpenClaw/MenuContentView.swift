@@ -1,22 +1,20 @@
 import AppKit
 import AVFoundation
 import Foundation
-import Observation
 import SwiftUI
 
 /// Menu contents for the OpenClaw menu bar extra.
 struct MenuContent: View {
-    @Bindable var state: AppState
+    @ObservedObject var state: AppState
     let updater: UpdaterProviding?
-    @Bindable private var updateStatus: UpdateStatus
+    @ObservedObject private var updateStatus: UpdateStatus
     private let gatewayManager = GatewayProcessManager.shared
     private let healthStore = HealthStore.shared
     private let heartbeatStore = HeartbeatStore.shared
     private let controlChannel = ControlChannel.shared
     private let activityStore = WorkActivityStore.shared
-    @Bindable private var pairingPrompter = NodePairingApprovalPrompter.shared
-    @Bindable private var devicePairingPrompter = DevicePairingApprovalPrompter.shared
-    @Environment(\.openSettings) private var openSettings
+    @ObservedObject private var pairingPrompter: NodePairingApprovalPrompter
+    @ObservedObject private var devicePairingPrompter: DevicePairingApprovalPrompter
     @State private var availableMics: [AudioInputDevice] = []
     @State private var loadingMics = false
     @State private var micObserver = AudioInputDeviceObserver()
@@ -27,9 +25,11 @@ struct MenuContent: View {
     @AppStorage(debugFileLogEnabledKey) private var appFileLoggingEnabled: Bool = false
 
     init(state: AppState, updater: UpdaterProviding?) {
-        self._state = Bindable(wrappedValue: state)
+        _state = ObservedObject(wrappedValue: state)
         self.updater = updater
-        self._updateStatus = Bindable(wrappedValue: updater?.updateStatus ?? UpdateStatus.disabled)
+        _updateStatus = ObservedObject(wrappedValue: updater?.updateStatus ?? UpdateStatus.disabled)
+        _pairingPrompter = ObservedObject(wrappedValue: NodePairingApprovalPrompter.shared)
+        _devicePairingPrompter = ObservedObject(wrappedValue: DevicePairingApprovalPrompter.shared)
     }
 
     private var execApprovalModeBinding: Binding<ExecApprovalQuickMode> {
@@ -92,7 +92,7 @@ struct MenuContent: View {
             Toggle(isOn: Binding(get: { self.state.canvasEnabled }, set: { self.state.canvasEnabled = $0 })) {
                 Label("Allow Canvas", systemImage: "rectangle.and.pencil.and.ellipsis")
             }
-            .onChange(of: self.state.canvasEnabled) { _, enabled in
+            .onChange(of: self.state.canvasEnabled) { enabled in
                 if !enabled {
                     CanvasManager.shared.hideAll()
                 }
@@ -163,7 +163,7 @@ struct MenuContent: View {
         .task {
             VoicePushToTalkHotkey.shared.setEnabled(voiceWakeSupported && self.state.voicePushToTalkEnabled)
         }
-        .onChange(of: self.state.voicePushToTalkEnabled) { _, enabled in
+        .onChange(of: self.state.voicePushToTalkEnabled) { enabled in
             VoicePushToTalkHotkey.shared.setEnabled(voiceWakeSupported && enabled)
         }
         .task(id: self.state.connectionMode) {
@@ -182,7 +182,8 @@ struct MenuContent: View {
             self.micObserver.stop()
         }
         .task { @MainActor in
-            SettingsWindowOpener.shared.register(openSettings: self.openSettings)
+            // SettingsWindowOpener uses AppKit selector-based fallback for macOS 12+ compatibility.
+            _ = SettingsWindowOpener.shared
         }
     }
 
@@ -330,8 +331,7 @@ struct MenuContent: View {
 
     private func open(tab: SettingsTab) {
         SettingsTabRouter.request(tab)
-        NSApp.activate(ignoringOtherApps: true)
-        self.openSettings()
+        SettingsWindowOpener.shared.open()
         DispatchQueue.main.async {
             NotificationCenter.default.post(name: .openclawSelectSettingsTab, object: tab)
         }

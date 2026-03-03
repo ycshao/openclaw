@@ -1,10 +1,8 @@
 import AppKit
 import Foundation
-import Observation
 
 @MainActor
-@Observable
-final class VoiceSessionCoordinator {
+final class VoiceSessionCoordinator: ObservableObject {
     static let shared = VoiceSessionCoordinator()
 
     enum Source: String { case wakeWord, pushToTalk }

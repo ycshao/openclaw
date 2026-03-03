@@ -32,7 +32,7 @@ extension OnboardingView {
 
     func openSettings(tab: SettingsTab) {
         SettingsTabRouter.request(tab)
-        self.openSettings()
+        SettingsWindowOpener.shared.open()
         DispatchQueue.main.async {
             NotificationCenter.default.post(name: .openclawSelectSettingsTab, object: tab)
         }

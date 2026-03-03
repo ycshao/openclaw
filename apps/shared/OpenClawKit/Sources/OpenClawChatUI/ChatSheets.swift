@@ -1,9 +1,8 @@
-import Observation
 import SwiftUI
 
 @MainActor
 struct ChatSessionsSheet: View {
-    @Bindable var viewModel: OpenClawChatViewModel
+    @ObservedObject var viewModel: OpenClawChatViewModel
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {

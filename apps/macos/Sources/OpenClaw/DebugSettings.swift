@@ -1,10 +1,9 @@
 import AppKit
-import Observation
 import SwiftUI
 import UniformTypeIdentifiers
 
 struct DebugSettings: View {
-    @Bindable var state: AppState
+    @ObservedObject var state: AppState
     private let isPreview = ProcessInfo.processInfo.isPreview
     private let labelColumnWidth: CGFloat = 140
     @AppStorage(modelCatalogPathKey) private var modelCatalogPath: String = ModelCatalogLoader.defaultPath
@@ -86,7 +85,7 @@ struct DebugSettings: View {
         GroupBox("Gateway startup") {
             VStack(alignment: .leading, spacing: 8) {
                 Toggle("Attach only (skip launchd install)", isOn: self.$launchAgentWriteDisabled)
-                    .onChange(of: self.launchAgentWriteDisabled) { _, newValue in
+                    .onChange(of: self.launchAgentWriteDisabled) { newValue in
                         self.launchAgentWriteError = GatewayLaunchAgentManager.setLaunchAgentWriteDisabled(newValue)
                         if self.launchAgentWriteError != nil {
                             self.launchAgentWriteDisabled = GatewayLaunchAgentManager.isLaunchAgentWriteDisabled()

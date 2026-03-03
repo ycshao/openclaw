@@ -10,7 +10,7 @@ struct ChannelsSettings: View {
         let sortOrder: Int
     }
 
-    @Bindable var store: ChannelsStore
+    @ObservedObject var store: ChannelsStore
     @State var selectedChannel: ChannelItem?
 
     init(store: ChannelsStore = .shared) {

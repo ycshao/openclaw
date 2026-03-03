@@ -48,7 +48,7 @@ extension CronSettings {
                 Text(job.displayName)
             }
         }
-        .onChange(of: self.store.selectedJobId) { _, newValue in
+        .onChange(of: self.store.selectedJobId) { newValue in
                 guard let newValue else { return }
                 Task { await self.store.refreshRuns(jobId: newValue) }
             }

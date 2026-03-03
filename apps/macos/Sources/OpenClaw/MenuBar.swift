@@ -2,7 +2,6 @@ import AppKit
 import Darwin
 import Foundation
 import MenuBarExtraAccess
-import Observation
 import OSLog
 import Security
 import SwiftUI
@@ -10,7 +9,7 @@ import SwiftUI
 @main
 struct OpenClawApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
-    @State private var state: AppState
+    @StateObject private var state: AppState
     private static let logger = Logger(subsystem: "ai.openclaw", category: "app")
     private let gatewayManager = GatewayProcessManager.shared
     private let controlChannel = ControlChannel.shared
@@ -19,7 +18,7 @@ struct OpenClawApp: App {
     @State private var statusItem: NSStatusItem?
     @State private var isMenuPresented = false
     @State private var isPanelVisible = false
-    @State private var tailscaleService = TailscaleService.shared
+    @StateObject private var tailscaleService: TailscaleService
 
     @MainActor
     private func updateStatusHighlight() {
@@ -35,60 +34,63 @@ struct OpenClawApp: App {
         OpenClawLogging.bootstrapIfNeeded()
 
         Self.applyAttachOnlyOverrideIfNeeded()
-        _state = State(initialValue: AppStateStore.shared)
+        _state = StateObject(wrappedValue: AppStateStore.shared)
+        _tailscaleService = StateObject(wrappedValue: TailscaleService.shared)
     }
 
     var body: some Scene {
-        MenuBarExtra { MenuContent(state: self.state, updater: self.delegate.updaterController) } label: {
-            CritterStatusLabel(
-                isPaused: self.state.isPaused,
-                isSleeping: self.isGatewaySleeping,
-                isWorking: self.state.isWorking,
-                earBoostActive: self.state.earBoostActive,
-                blinkTick: self.state.blinkTick,
-                sendCelebrationTick: self.state.sendCelebrationTick,
-                gatewayStatus: self.gatewayManager.status,
-                animationsEnabled: self.state.iconAnimationsEnabled && !self.isGatewaySleeping,
-                iconState: self.effectiveIconState)
-        }
-        .menuBarExtraStyle(.menu)
-        .menuBarExtraAccess(isPresented: self.$isMenuPresented) { item in
-            self.statusItem = item
-            MenuSessionsInjector.shared.install(into: item)
-            self.applyStatusItemAppearance(paused: self.state.isPaused, sleeping: self.isGatewaySleeping)
-            self.installStatusItemMouseHandler(for: item)
-            self.updateHoverHUDSuppression()
-        }
-        .onChange(of: self.state.isPaused) { _, paused in
-            self.applyStatusItemAppearance(paused: paused, sleeping: self.isGatewaySleeping)
-            if self.state.connectionMode == .local {
-                self.gatewayManager.setActive(!paused)
-            } else {
-                self.gatewayManager.stop()
+        if #available(macOS 13, *) {
+            MenuBarExtra { MenuContent(state: self.state, updater: self.delegate.updaterController) } label: {
+                CritterStatusLabel(
+                    isPaused: self.state.isPaused,
+                    isSleeping: self.isGatewaySleeping,
+                    isWorking: self.state.isWorking,
+                    earBoostActive: self.state.earBoostActive,
+                    blinkTick: self.state.blinkTick,
+                    sendCelebrationTick: self.state.sendCelebrationTick,
+                    gatewayStatus: self.gatewayManager.status,
+                    animationsEnabled: self.state.iconAnimationsEnabled && !self.isGatewaySleeping,
+                    iconState: self.effectiveIconState)
             }
-        }
-        .onChange(of: self.controlChannel.state) { _, _ in
-            self.applyStatusItemAppearance(paused: self.state.isPaused, sleeping: self.isGatewaySleeping)
-        }
-        .onChange(of: self.gatewayManager.status) { _, _ in
-            self.applyStatusItemAppearance(paused: self.state.isPaused, sleeping: self.isGatewaySleeping)
-        }
-        .onChange(of: self.state.connectionMode) { _, mode in
-            Task { await ConnectionModeCoordinator.shared.apply(mode: mode, paused: self.state.isPaused) }
-            CLIInstallPrompter.shared.checkAndPromptIfNeeded(reason: "connection-mode")
+            .menuBarExtraStyle(.menu)
+            .menuBarExtraAccess(isPresented: self.$isMenuPresented) { item in
+                self.statusItem = item
+                MenuSessionsInjector.shared.install(into: item)
+                self.applyStatusItemAppearance(paused: self.state.isPaused, sleeping: self.isGatewaySleeping)
+                self.installStatusItemMouseHandler(for: item)
+                self.updateHoverHUDSuppression()
+            }
+            .onChange(of: self.state.isPaused) { paused in
+                self.applyStatusItemAppearance(paused: paused, sleeping: self.isGatewaySleeping)
+                if self.state.connectionMode == .local {
+                    self.gatewayManager.setActive(!paused)
+                } else {
+                    self.gatewayManager.stop()
+                }
+            }
+            .onChange(of: self.controlChannel.state) { _ in
+                self.applyStatusItemAppearance(paused: self.state.isPaused, sleeping: self.isGatewaySleeping)
+            }
+            .onChange(of: self.gatewayManager.status) { _ in
+                self.applyStatusItemAppearance(paused: self.state.isPaused, sleeping: self.isGatewaySleeping)
+            }
+            .onChange(of: self.state.connectionMode) { mode in
+                Task { await ConnectionModeCoordinator.shared.apply(mode: mode, paused: self.state.isPaused) }
+                CLIInstallPrompter.shared.checkAndPromptIfNeeded(reason: "connection-mode")
+            }
+            .onChange(of: self.isMenuPresented) { _ in
+                self.updateStatusHighlight()
+                self.updateHoverHUDSuppression()
+            }
         }
 
         Settings {
             SettingsRootView(state: self.state, updater: self.delegate.updaterController)
                 .frame(width: SettingsTab.windowWidth, height: SettingsTab.windowHeight, alignment: .topLeading)
-                .environment(self.tailscaleService)
+                .environmentObject(self.tailscaleService)
         }
         .defaultSize(width: SettingsTab.windowWidth, height: SettingsTab.windowHeight)
         .windowResizability(.contentSize)
-        .onChange(of: self.isMenuPresented) { _, _ in
-            self.updateStatusHighlight()
-            self.updateHoverHUDSuppression()
-        }
     }
 
     private func applyStatusItemAppearance(paused: Bool, sleeping: Bool) {
@@ -345,10 +347,9 @@ final class DisabledUpdaterController: UpdaterProviding {
 }
 
 @MainActor
-@Observable
-final class UpdateStatus {
+final class UpdateStatus: ObservableObject {
     static let disabled = UpdateStatus()
-    var isUpdateReady: Bool
+    @Published var isUpdateReady: Bool
 
     init(isUpdateReady: Bool = false) {
         self.isUpdateReady = isUpdateReady

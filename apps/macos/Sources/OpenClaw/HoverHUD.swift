@@ -1,12 +1,10 @@
 import AppKit
-import Observation
 import QuartzCore
 import SwiftUI
 
 /// Hover-only HUD anchored to the menu bar item. Click expands into full Web Chat.
 @MainActor
-@Observable
-final class HoverHUDController {
+final class HoverHUDController: ObservableObject {
     static let shared = HoverHUDController()
 
     struct Model {

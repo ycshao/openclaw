@@ -1,13 +1,11 @@
 import AppKit
 import Foundation
-import Observation
 import OpenClawDiscovery
 import os
 
 /// Manages Tailscale integration and status checking.
-@Observable
 @MainActor
-final class TailscaleService {
+final class TailscaleService: ObservableObject {
     static let shared = TailscaleService()
 
     /// Tailscale local API endpoint.
@@ -19,19 +17,19 @@ final class TailscaleService {
     private let logger = Logger(subsystem: "ai.openclaw", category: "tailscale")
 
     /// Indicates if the Tailscale app is installed on the system.
-    private(set) var isInstalled = false
+    @Published private(set) var isInstalled = false
 
     /// Indicates if Tailscale is currently running.
-    private(set) var isRunning = false
+    @Published private(set) var isRunning = false
 
     /// The Tailscale hostname for this device (e.g., "my-mac.tailnet.ts.net").
-    private(set) var tailscaleHostname: String?
+    @Published private(set) var tailscaleHostname: String?
 
     /// The Tailscale IPv4 address for this device.
-    private(set) var tailscaleIP: String?
+    @Published private(set) var tailscaleIP: String?
 
     /// Error message if status check fails.
-    private(set) var statusError: String?
+    @Published private(set) var statusError: String?
 
     private init() {
         Task { await self.checkTailscaleStatus() }

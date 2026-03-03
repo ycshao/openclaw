@@ -1,20 +1,18 @@
 import Foundation
-import Observation
 import OSLog
 
 @MainActor
-@Observable
-final class GatewayConnectivityCoordinator {
+final class GatewayConnectivityCoordinator: ObservableObject {
     static let shared = GatewayConnectivityCoordinator()
 
     private let logger = Logger(subsystem: "ai.openclaw", category: "gateway.connectivity")
     private var endpointTask: Task<Void, Never>?
     private var lastResolvedURL: URL?
 
-    private(set) var endpointState: GatewayEndpointState?
-    private(set) var resolvedURL: URL?
-    private(set) var resolvedMode: AppState.ConnectionMode?
-    private(set) var resolvedHostLabel: String?
+    @Published private(set) var endpointState: GatewayEndpointState?
+    @Published private(set) var resolvedURL: URL?
+    @Published private(set) var resolvedMode: AppState.ConnectionMode?
+    @Published private(set) var resolvedHostLabel: String?
 
     private init() {
         self.start()

@@ -4,7 +4,6 @@ import AVFoundation
 import CoreGraphics
 import CoreLocation
 import Foundation
-import Observation
 import OpenClawIPC
 import Speech
 import UserNotifications
@@ -395,11 +394,10 @@ enum AppleScriptPermission {
 }
 
 @MainActor
-@Observable
-final class PermissionMonitor {
+final class PermissionMonitor: ObservableObject {
     static let shared = PermissionMonitor()
 
-    private(set) var status: [Capability: Bool] = [:]
+    @Published private(set) var status: [Capability: Bool] = [:]
 
     private var monitorTimer: Timer?
     private var isChecking = false

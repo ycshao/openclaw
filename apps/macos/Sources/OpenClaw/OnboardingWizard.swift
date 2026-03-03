@@ -1,5 +1,4 @@
 import Foundation
-import Observation
 import OpenClawKit
 import OpenClawProtocol
 import OSLog
@@ -28,14 +27,13 @@ private func bridgeToLocal(_ value: ProtocolAnyCodable?) -> AnyCodable? {
 }
 
 @MainActor
-@Observable
-final class OnboardingWizardModel {
-    private(set) var sessionId: String?
-    private(set) var currentStep: WizardStep?
-    private(set) var status: String?
-    private(set) var errorMessage: String?
-    var isStarting = false
-    var isSubmitting = false
+final class OnboardingWizardModel: ObservableObject {
+    @Published private(set) var sessionId: String?
+    @Published private(set) var currentStep: WizardStep?
+    @Published private(set) var status: String?
+    @Published private(set) var errorMessage: String?
+    @Published var isStarting = false
+    @Published var isSubmitting = false
     private var lastStartMode: AppState.ConnectionMode?
     private var lastStartWorkspace: String?
     private var restartAttempts = 0

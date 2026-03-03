@@ -1,5 +1,4 @@
 import Foundation
-import Observation
 import OpenClawKit
 import OpenClawProtocol
 import SwiftUI
@@ -40,8 +39,7 @@ enum ControlChannelError: Error, LocalizedError {
 }
 
 @MainActor
-@Observable
-final class ControlChannel {
+final class ControlChannel: ObservableObject {
     static let shared = ControlChannel()
 
     enum Mode {
@@ -56,7 +54,7 @@ final class ControlChannel {
         case degraded(String)
     }
 
-    private(set) var state: ConnectionState = .disconnected {
+    @Published private(set) var state: ConnectionState = .disconnected {
         didSet {
             CanvasManager.shared.refreshDebugStatus()
             guard oldValue != self.state else { return }
@@ -76,8 +74,8 @@ final class ControlChannel {
         }
     }
 
-    private(set) var lastPingMs: Double?
-    private(set) var authSourceLabel: String?
+    @Published private(set) var lastPingMs: Double?
+    @Published private(set) var authSourceLabel: String?
 
     private let logger = Logger(subsystem: "ai.openclaw", category: "control")
 

@@ -33,7 +33,7 @@ struct TailscaleIntegrationSection: View {
     let connectionMode: AppState.ConnectionMode
     let isPaused: Bool
 
-    @Environment(TailscaleService.self) private var tailscaleService
+    @EnvironmentObject private var tailscaleService: TailscaleService
     #if DEBUG
     private var testingService: TailscaleService?
     #endif
@@ -114,10 +114,10 @@ struct TailscaleIntegrationSection: View {
         .onDisappear {
             self.stopStatusTimer()
         }
-        .onChange(of: self.tailscaleMode) { _, _ in
+        .onChange(of: self.tailscaleMode) { _ in
             Task { await self.applySettings() }
         }
-        .onChange(of: self.requireCredentialsForServe) { _, _ in
+        .onChange(of: self.requireCredentialsForServe) { _ in
             Task { await self.applySettings() }
         }
     }

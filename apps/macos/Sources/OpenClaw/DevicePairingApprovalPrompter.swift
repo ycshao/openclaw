@@ -1,13 +1,11 @@
 import AppKit
 import Foundation
-import Observation
 import OpenClawKit
 import OpenClawProtocol
 import OSLog
 
 @MainActor
-@Observable
-final class DevicePairingApprovalPrompter {
+final class DevicePairingApprovalPrompter: ObservableObject {
     static let shared = DevicePairingApprovalPrompter()
 
     private let logger = Logger(subsystem: "ai.openclaw", category: "device-pairing")
@@ -15,8 +13,8 @@ final class DevicePairingApprovalPrompter {
     private var isStopping = false
     private var isPresenting = false
     private var queue: [PendingRequest] = []
-    var pendingCount: Int = 0
-    var pendingRepairCount: Int = 0
+    @Published var pendingCount: Int = 0
+    @Published var pendingRepairCount: Int = 0
     private let alertState = PairingAlertState()
     private var resolvedByRequestId: Set<String> = []
 
